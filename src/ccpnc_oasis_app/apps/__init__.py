@@ -85,7 +85,7 @@ app_entry_point = AppEntryPoint(
             include=[
                 '*#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
                 '*#nomad_simulations.schema_packages.model_system.ModelSystem',
-                '*#nomad_simulations.schema_packages.atoms_state.AtomsState',
+                '*#nomad_simulations.schema_packages.particle_state.AtomState',
                 '*#nomad_simulations.schema_packages.general.Program',
             ]
         ),
