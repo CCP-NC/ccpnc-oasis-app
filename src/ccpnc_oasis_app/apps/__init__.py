@@ -7,69 +7,106 @@ from nomad.config.models.ui import (
     Layout,
     Menu,
     MenuItemHistogram,
+    MenuItemNestedObject,
     MenuItemTerms,
     SearchQuantities,
     WidgetPeriodicTable,
 )
 
-# Hard-coded list of most commonly used NMR isotopes for explicit filter widgets.
-# Due to interface limitations with dynamically displaying histograms for user 
-# chosen elements on the UI, we opted to create histogram widgets for these 
-# specific common NMR isotopes.
-NMR_COMMON_ELEMENTS = [
-    {'symbol': 'H', 'name': 'Hydrogen'},
-    {'symbol': 'C', 'name': 'Carbon'},
-    {'symbol': 'N', 'name': 'Nitrogen'},
-    {'symbol': 'F', 'name': 'Fluorine'},
-    {'symbol': 'Na', 'name': 'Sodium'},
-    {'symbol': 'Al', 'name': 'Aluminium'},
-    {'symbol': 'P', 'name': 'Phosphorus'},
-    {'symbol': 'Si', 'name': 'Silicon'},
-    {'symbol': 'Cl', 'name': 'Chlorine'},
-]
+NMR_SITES_PATH = 'results.properties.spectroscopic.nmr_sites'
+
 
 def create_nmr_parameter_menus():
-    """Generate NMR parameter menu items programmatically for common elements."""
-    magnetic_shielding_items = []
-    efg_items = []
-    
-    for element in NMR_COMMON_ELEMENTS:
-        symbol = element['symbol']
-        name = element['name']
-        
-        # Magnetic Shielding histogram
-        magnetic_shielding_items.append(
-            MenuItemHistogram(
-                x=Axis(
-                    search_quantity=f'data.element_resolved_nmr_search.element_resolved_magnetic_shielding.{symbol}_isotropy_list.isotropy#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
-                    unit='ppm',
-                ),
-                title=f'{name} ({symbol})',
-                autorange=True,
-                width=12,
-            )
-        )
-        
-        # Electric Field Gradient histogram
-        efg_items.append(
-            MenuItemHistogram(
-                x=f'data.element_resolved_nmr_search.element_resolved_electric_field_gradient.{symbol}_vzz_list.Vzz#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
-                title=f'{name} ({symbol})',
-                autorange=True,
-                width=12,
-            )
-        )
-    
+    """Generate correlated per-site NMR search filters using a nested object."""
     return [
-        Menu(
-            title='Magnetic Shielding (ppm)',
-            size='md',
-            items=magnetic_shielding_items,
-        ),
-        Menu(
-            title='Electric Field Gradient (Hartree atomic units)',
-            size='md', 
-            items=efg_items,
+        MenuItemNestedObject(
+            path=NMR_SITES_PATH,
+            title='NMR Site',
+            items=[
+                MenuItemTerms(
+                    search_quantity=f'{NMR_SITES_PATH}.element',
+                    title='Element',
+                    show_input=True,
+                    options=12,
+                    width=12,
+                ),
+                MenuItemTerms(
+                    search_quantity=f'{NMR_SITES_PATH}.atom_types',
+                    title='Atom Types',
+                    show_input=True,
+                    options=10,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.magnetic_shielding_isotropy',
+                        unit='ppm',
+                    ),
+                    title='Magnetic Shielding Isotropy (ppm)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.magnetic_shielding_anisotropy',
+                        unit='ppm',
+                    ),
+                    title='Magnetic Shielding Anisotropy (ppm)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.magnetic_shielding_asymmetry',
+                    ),
+                    title='Magnetic Shielding Asymmetry',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.magnetic_shielding_span',
+                        unit='ppm',
+                    ),
+                    title='Magnetic Shielding Span (ppm)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.magnetic_shielding_skew',
+                    ),
+                    title='Magnetic Shielding Skew',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.efg_vzz',
+                        unit='a_u_efg',
+                    ),
+                    title='EFG Vzz (a.u.)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.efg_cq',
+                        unit='MHz',
+                    ),
+                    title='EFG Cq (MHz, default isotope)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.efg_asymmetry',
+                    ),
+                    title='EFG Asymmetry (ηQ)',
+                    autorange=True,
+                    width=12,
+                ),
+            ],
         ),
     ]
 
@@ -85,7 +122,7 @@ app_entry_point = AppEntryPoint(
             include=[
                 '*#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
                 '*#nomad_simulations.schema_packages.model_system.ModelSystem',
-                '*#nomad_simulations.schema_packages.atoms_state.AtomsState',
+                '*#nomad_simulations.schema_packages.particle_state.AtomState',
                 '*#nomad_simulations.schema_packages.general.Program',
             ]
         ),
@@ -136,7 +173,7 @@ app_entry_point = AppEntryPoint(
             Column(
                 search_quantity='data.ccpnc_metadata.ccpnc_record.license#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
                 label='License',
-                selected=False,
+                selected=True,
             ),
             Column(
                 search_quantity='data.ccpnc_metadata.external_database_reference.external_database_name#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
