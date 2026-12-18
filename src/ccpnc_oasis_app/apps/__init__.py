@@ -91,6 +91,15 @@ def create_nmr_parameter_menus():
                 ),
                 MenuItemHistogram(
                     x=Axis(
+                        search_quantity=f'{NMR_SITES_PATH}.efg_cq',
+                        unit='MHz',
+                    ),
+                    title='EFG Cq (MHz, default isotope)',
+                    autorange=True,
+                    width=12,
+                ),
+                MenuItemHistogram(
+                    x=Axis(
                         search_quantity=f'{NMR_SITES_PATH}.efg_asymmetry',
                     ),
                     title='EFG Asymmetry (ηQ)',
