@@ -173,7 +173,7 @@ app_entry_point = AppEntryPoint(
             Column(
                 search_quantity='data.ccpnc_metadata.ccpnc_record.license#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
                 label='License',
-                selected=False,
+                selected=True,
             ),
             Column(
                 search_quantity='data.ccpnc_metadata.external_database_reference.external_database_name#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
