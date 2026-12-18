@@ -31,6 +31,13 @@ def create_nmr_parameter_menus():
                     width=12,
                 ),
                 MenuItemTerms(
+                    search_quantity=f'{NMR_SITES_PATH}.chemical_group',
+                    title='Chemical Group',
+                    show_input=True,
+                    options=12,
+                    width=12,
+                ),
+                MenuItemTerms(
                     search_quantity=f'{NMR_SITES_PATH}.atom_types',
                     title='Atom Types',
                     show_input=True,
@@ -145,6 +152,11 @@ app_entry_point = AppEntryPoint(
                 selected=True,
             ),
             Column(
+                search_quantity='results.properties.spectroscopic.chemical_groups',
+                label='Chemical Groups',
+                selected=True,
+            ),
+            Column(
                 search_quantity='upload_create_time',
                 label='Upload Time',
                 selected=True,
@@ -209,6 +221,13 @@ app_entry_point = AppEntryPoint(
                             search_quantity='data.ccpnc_metadata.material_properties.chemical_name#nomad_oasis_schema_parser_plugin.schema_packages.schema_package.CCPNCSimulation',
                             show_input=False,
                             options=10,
+                            width=12,
+                        ),
+                        MenuItemTerms(
+                            search_quantity='results.properties.spectroscopic.chemical_groups',
+                            title='Chemical Groups',
+                            show_input=True,
+                            options=12,
                             width=12,
                         ),
                     ],
